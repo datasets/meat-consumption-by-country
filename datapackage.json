@@ -1,0 +1,378 @@
+{
+  "name": "meat-consumption-by-country",
+  "title": "Meat Consumption per Person by Country",
+  "description": "China now has as much meat per person as Germany, about 71 kg a year, up from 3 kg in 1961. Meat available per person each year in 180 countries since 1961, split into beef, pork, poultry and mutton.",
+  "keywords": [
+    "meat consumption by country",
+    "meat consumption per capita",
+    "meat per person by country",
+    "China meat consumption",
+    "world meat consumption by type",
+    "chicken consumption per capita",
+    "beef consumption by country",
+    "pork consumption per person"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0",
+      "path": "https://www.fao.org/contact-us/terms/db-terms-of-use/en/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Food and Agriculture Organization of the United Nations, FAOSTAT Food Balances (2010-)",
+      "path": "https://www.fao.org/faostat/en/#data/FBS"
+    },
+    {
+      "title": "Food and Agriculture Organization of the United Nations, FAOSTAT Food Balances (-2013, old methodology and population)",
+      "path": "https://www.fao.org/faostat/en/#data/FBSH"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "annual",
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "meat-per-person": {
+          "key": [
+            "year",
+            "area",
+            "series"
+          ],
+          "dateField": "year",
+          "minRows": 13000
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "meat-per-person",
+      "path": "data/meat-per-person.csv",
+      "title": "Meat available per person each year, by country and kind of meat",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "year",
+          "area",
+          "series"
+        ],
+        "fields": [
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year."
+          },
+          {
+            "name": "area",
+            "type": "string",
+            "description": "Country, region or group of countries."
+          },
+          {
+            "name": "area_code",
+            "type": "string",
+            "description": "The UN's three-digit code for the country or region (M49), or FAO's code for its own groups."
+          },
+          {
+            "name": "area_type",
+            "type": "string",
+            "description": "country, or group for regions, the world and other groups.",
+            "constraints": {
+              "enum": [
+                "country",
+                "group"
+              ]
+            }
+          },
+          {
+            "name": "series",
+            "type": "string",
+            "description": "FAO's current figures (2010 onwards) or its older ones (1961 to 2013). They use different methods, so compare years within one series.",
+            "constraints": {
+              "enum": [
+                "2010 onwards",
+                "1961 to 2013"
+              ]
+            }
+          },
+          {
+            "name": "all_meat_kg",
+            "type": "number",
+            "description": "Kilograms of meat available per person in the year, all kinds together. Weight before boning and cooking; no fish or offal."
+          },
+          {
+            "name": "beef_kg",
+            "type": "number",
+            "description": "Kilograms per person: beef and buffalo."
+          },
+          {
+            "name": "pork_kg",
+            "type": "number",
+            "description": "Kilograms per person: pork. Blank where FAO gives no figure."
+          },
+          {
+            "name": "poultry_kg",
+            "type": "number",
+            "description": "Kilograms per person: chicken, turkey, duck and other poultry."
+          },
+          {
+            "name": "mutton_and_goat_kg",
+            "type": "number",
+            "description": "Kilograms per person: sheep and goat."
+          },
+          {
+            "name": "other_meat_kg",
+            "type": "number",
+            "description": "Kilograms per person: other meat, such as game, horse, camel and rabbit."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "china-and-germany",
+      "title": "China has caught up with Germany on meat: about 71 kg a person in 2024",
+      "description": "Kilograms of meat available per person each year. In 1961 it was 3 kg in China and 64 kg in Germany. The small break at 2010 is where FAO changed its method.",
+      "resources": [
+        "meat-per-person"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "filter": "datum.area == 'China' || datum.area == 'Germany'"
+          },
+          {
+            "filter": "(datum.series == '1961 to 2013' && datum.yr < 2010) || datum.series == '2010 onwards'"
+          },
+          {
+            "calculate": "toNumber(datum.all_meat_kg)",
+            "as": "kg"
+          },
+          {
+            "calculate": "datum.area",
+            "as": "what"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "axis": {
+              "title": null,
+              "format": "d",
+              "tickCount": 7,
+              "grid": false
+            },
+            "scale": {
+              "domainMin": 1961,
+              "nice": false
+            }
+          },
+          "y": {
+            "field": "kg",
+            "type": "quantitative",
+            "axis": {
+              "title": "Kilograms per person a year",
+              "tickCount": 5
+            },
+            "scale": {
+              "domain": [
+                0,
+                100
+              ]
+            }
+          },
+          "color": {
+            "field": "what",
+            "type": "nominal",
+            "title": null,
+            "scale": {
+              "domain": [
+                "China",
+                "Germany"
+              ],
+              "range": [
+                "#111827",
+                "#8b929d"
+              ]
+            },
+            "legend": {
+              "orient": "top",
+              "symbolType": "stroke",
+              "symbolStrokeWidth": 3
+            }
+          },
+          "detail": {
+            "field": "series"
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.5
+            },
+            "encoding": {
+              "tooltip": [
+                {
+                  "field": "what",
+                  "title": "Country"
+                },
+                {
+                  "field": "yr",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "kg",
+                  "title": "Kilograms per person",
+                  "format": ".0f"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "world-by-kind",
+      "title": "The world has six times as much chicken and other poultry per person as in 1961",
+      "description": "Kilograms available per person worldwide: 3 kg of poultry in 1961, 17 kg in 2024. Poultry passed pork in 2017. Beef is where it was, at about 9 kg.",
+      "resources": [
+        "meat-per-person"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "filter": "datum.area == 'World'"
+          },
+          {
+            "filter": "(datum.series == '1961 to 2013' && datum.yr < 2010) || datum.series == '2010 onwards'"
+          },
+          {
+            "fold": [
+              "poultry_kg",
+              "pork_kg",
+              "beef_kg",
+              "mutton_and_goat_kg"
+            ],
+            "as": [
+              "k",
+              "v"
+            ]
+          },
+          {
+            "calculate": "toNumber(datum.v)",
+            "as": "kg"
+          },
+          {
+            "calculate": "{poultry_kg:'Poultry',pork_kg:'Pork',beef_kg:'Beef',mutton_and_goat_kg:'Mutton and goat'}[datum.k]",
+            "as": "what"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "axis": {
+              "title": null,
+              "format": "d",
+              "tickCount": 7,
+              "grid": false
+            },
+            "scale": {
+              "domainMin": 1961,
+              "nice": false
+            }
+          },
+          "y": {
+            "field": "kg",
+            "type": "quantitative",
+            "axis": {
+              "title": "Kilograms per person a year",
+              "tickCount": 5
+            },
+            "scale": {
+              "domain": [
+                0,
+                20
+              ]
+            }
+          },
+          "color": {
+            "field": "what",
+            "type": "nominal",
+            "title": null,
+            "scale": {
+              "domain": [
+                "Poultry",
+                "Pork",
+                "Beef",
+                "Mutton and goat"
+              ],
+              "range": [
+                "#111827",
+                "#8b929d",
+                "#b45309",
+                "#d1d5db"
+              ]
+            },
+            "legend": {
+              "orient": "top",
+              "symbolType": "stroke",
+              "symbolStrokeWidth": 3
+            }
+          },
+          "detail": {
+            "field": "series"
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.5
+            },
+            "encoding": {
+              "tooltip": [
+                {
+                  "field": "what",
+                  "title": "Kind"
+                },
+                {
+                  "field": "yr",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "kg",
+                  "title": "Kilograms per person",
+                  "format": ".1f"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
