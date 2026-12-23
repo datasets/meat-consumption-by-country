@@ -20,7 +20,7 @@ China now has as much meat per person as Germany: about 71 kg a year each in 202
 ## Caveats
 
 - **This is meat available, not meat eaten.** FAO takes production, adds imports, subtracts exports and other uses, and divides by population. It is weighed before boning and cooking, and includes what shops and homes throw away, so people eat well under these amounts.
-- **Don't join the two series without checking.** For China, Germany and the world they agree closely. For some countries they do not: in 2012 the old series gives Peru 22 kg and the current one 43 kg, and about a quarter of countries differ by more than a tenth.
+- **Don't join the two series without checking.** For China, Germany and the world they agree closely. For some countries they do not: in 2012 the old series gives Peru 22 kg and the current one 43 kg, and more than a quarter of countries differ by more than a tenth.
 - **Small places can mislead.** Visitors eat some of the meat in a place such as Macao, and FAO does not take that off there.
 - FAO flags all of these per-person figures as estimates, and revises recent years.
 - Countries that no longer exist, such as the Soviet Union, Yugoslavia and Czechoslovakia, have rows until they broke up.
